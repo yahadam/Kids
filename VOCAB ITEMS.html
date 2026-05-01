@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tiny English Play</title>
+  <style>
+    :root {
+      --bg1:#e0f2fe; --bg2:#fff7ed; --ink:#0f172a; --muted:#64748b;
+      --card:#ffffffcc; --shadow: 0 12px 30px rgba(15, 23, 42, .12);
+      --radius: 30px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--ink); background: linear-gradient(135deg, var(--bg1), white, var(--bg2));
+      min-height:100vh; padding:16px;
+    }
+    .app { max-width:1100px; margin:auto; }
+    header {
+      background:var(--card); border:1px solid #e2e8f0; border-radius:var(--radius);
+      padding:16px; box-shadow:var(--shadow); display:flex; align-items:center; justify-content:space-between; gap:12px;
+      position: sticky; top: 8px; z-index: 5; backdrop-filter: blur(8px);
+    }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .spark { background:#fde68a; border-radius:24px; padding:10px; font-size:34px; animation: wiggle 2.5s infinite; }
+    @keyframes wiggle { 0%,100%{transform:rotate(0)} 25%{transform:rotate(8deg)} 75%{transform:rotate(-8deg)} }
+    h1 { margin:0; font-size:clamp(28px, 5vw, 46px); line-height:1; }
+    p { margin:0; }
+    .sub { color:var(--muted); font-weight:700; margin-top:5px; }
+    .stars { background:white; border-radius:999px; padding:10px 14px; font-weight:900; box-shadow:0 4px 12px #0001; white-space:nowrap; }
+    .panel { background:var(--card); border-radius:var(--radius); padding:18px; box-shadow:var(--shadow); border:1px solid #e2e8f0; margin-top:18px; }
+    .center { text-align:center; }
+    .grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; margin-top:16px; }
+    .category {
+      border:0; width:100%; text-align:left; cursor:pointer; padding:16px; border-radius:28px;
+      box-shadow:var(--shadow); transition:.15s transform; color:var(--ink);
+    }
+    .category:active, .tile:active, .btn:active { transform:scale(.96); }
+    .cat-top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .cat-title { font-size:32px; font-weight:1000; }
+    .cat-icon { font-size:42px; }
+    .mini { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:12px; }
+    .mini span { background:#fff9; border-radius:18px; padding:8px; font-size:36px; text-align:center; }
+    .nav { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin:16px 0; }
+    .btn {
+      border:0; border-radius:999px; padding:14px 20px; font-weight:1000; font-size:17px;
+      background:white; color:var(--ink); box-shadow:0 6px 14px #0001; cursor:pointer;
+    }
+    .btn.dark { background:#0f172a; color:white; }
+    .btn.yellow { background:#fde047; }
+    .btn.blue { background:#bae6fd; }
+    .learn-head { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:15px; }
+    .learn-title { font-size:clamp(34px, 7vw, 58px); font-weight:1000; }
+    .feedback { color:var(--muted); font-size:20px; font-weight:1000; margin-top:4px; }
+    .tiles { display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; }
+    .tile {
+      border:4px solid white; border-radius:30px; min-height:190px; padding:14px; cursor:pointer;
+      display:flex; flex-direction:column; align-items:center; justify-content:center; box-shadow:var(--shadow);
+    }
+    .tile.selected { border-color:#facc15; }
+    .emoji { font-size:clamp(72px, 12vw, 110px); line-height:1; }
+    .word { margin-top:10px; background:#fffb; border-radius:18px; padding:8px 12px; font-size:clamp(24px, 4vw, 34px); font-weight:1000; text-align:center; }
+    .sound { margin-top:5px; font-weight:800; color:var(--muted); }
+    .target { background:linear-gradient(135deg,#fef3c7,#fed7aa); border-radius:30px; padding:26px; text-align:center; margin:15px 0; }
+    .target small { display:block; font-size:20px; font-weight:1000; color:var(--muted); }
+    .target strong { font-size:clamp(48px, 9vw, 76px); }
+    .quiz-options { display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; }
+    .confetti {
+      pointer-events:none; position:fixed; inset:0; overflow:hidden; z-index:20;
+    }
+    .confetti span {
+      position:absolute; top:-30px; font-size:24px; animation:fall 1.4s linear forwards;
+    }
+    @keyframes fall { to { transform:translateY(105vh) rotate(360deg); opacity:.2; } }
+    .food{background:linear-gradient(135deg,#ffedd5,#fef9c3)} .clothes{background:linear-gradient(135deg,#dbeafe,#cffafe)}
+    .farm{background:linear-gradient(135deg,#dcfce7,#ecfccb)} .colours{background:linear-gradient(135deg,#f3e8ff,#fce7f3)}
+    .toys{background:linear-gradient(135deg,#ffe4e6,#ffedd5)} .classroom{background:linear-gradient(135deg,#ccfbf1,#dbeafe)}
+    .yellow{background:#fef9c3}.orange{background:#ffedd5}.red{background:#fee2e2}.green{background:#dcfce7}.blue{background:#dbeafe}.pink{background:#fce7f3}.stone{background:#f5f5f4}.amber{background:#fef3c7}.cyan{background:#cffafe}.slate{background:#f1f5f9}.purple{background:#f3e8ff}
+    @media (max-width:800px){ .grid,.tiles,.quiz-options{grid-template-columns:repeat(2,1fr)} header{align-items:flex-start} }
+    @media (max-width:520px){ body{padding:10px}.grid,.tiles,.quiz-options{grid-template-columns:1fr}.mini{grid-template-columns:repeat(6,1fr)}.mini span{font-size:26px;padding:5px}.cat-title{font-size:27px} }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand"><div class="spark">✨</div><div><h1>Tiny English Play</h1><p class="sub">Tap • Listen • Choose • Smile</p></div></div>
+      <div class="stars" id="stars">⭐ 0</div>
+    </header>
+
+    <div id="root"></div>
+    <div class="confetti" id="confetti"></div>
+  </div>
+
+<script>
+const CATEGORIES = [
+  {id:"food", title:"Food", icon:"🍎", items:[
+    ["banana","🍌","ba-na-na","yellow"],["biscuit","🍪","bis-cuit","amber"],["carrot","🥕","ca-rrot","orange"],
+    ["orange","🍊","or-ange","orange"],["sandwich","🥪","sand-wich","green"],["tomato","🍅","to-ma-to","red"]
+  ]},
+  {id:"clothes", title:"Clothes", icon:"👕", items:[
+    ["jumper","🧥","jum-per","green"],["shirt","👕","shirt","yellow"],["shoes","👞","shoes","amber"],
+    ["skirt","👗","skirt","green"],["socks","🧦","socks","red"],["trousers","👖","trou-sers","blue"]
+  ]},
+  {id:"farm", title:"The Farm", icon:"🚜", items:[
+    ["butterfly","🦋","but-ter-fly","orange"],["donkey","🫏","don-key","stone"],["duck","🦆","duck","yellow"],
+    ["flower","🌼","flow-er","pink"],["goat","🐐","goat","amber"],["sun","☀️","sun","yellow"]
+  ]},
+  {id:"colours", title:"Colours", icon:"🎨", items:[
+    ["black","⚫","black","stone"],["blue","🔵","blue","blue"],["green","🟢","green","green"],
+    ["orange","🟠","or-ange","orange"],["red","🔴","red","red"],["yellow","🟡","yel-low","yellow"]
+  ]},
+  {id:"toys", title:"Toys", icon:"🧸", items:[
+    ["ball","⚽","ball","red"],["boat","⛵","boat","cyan"],["car","🚗","car","red"],
+    ["doll","🪆","doll","pink"],["robot","🤖","ro-bot","blue"],["teddy bear","🧸","ted-dy bear","yellow"]
+  ]},
+  {id:"classroom", title:"Classroom", icon:"🏫", items:[
+    ["bin","🗑️","bin","slate"],["board","🧑‍🏫","board","green"],["chair","🪑","chair","amber"],
+    ["door","🚪","door","cyan"],["table","🪵","ta-ble","yellow"],["window","🪟","win-dow","blue"]
+  ]}
+];
+
+let stars = 0, screen = "home", category = CATEGORIES[0], selected = "", question = null, feedback = "Tap and learn!";
+const root = document.getElementById("root");
+
+function speak(text){
+  if(!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US"; u.rate = .72; u.pitch = 1.25;
+  speechSynthesis.speak(u);
+}
+function updateStars(){ document.getElementById("stars").innerHTML = "⭐ " + stars; }
+function shuffle(a){ return [...a].sort(()=>Math.random()-.5); }
+function itemObj(arr, cat){ return {word:arr[0], emoji:arr[1], sound:arr[2], color:arr[3], cat}; }
+function allItems(){ return CATEGORIES.flatMap(c => c.items.map(i => itemObj(i, c.title))); }
+function nav(){
+  if(screen==="home") return "";
+  return `<div class="nav"><button class="btn" onclick="goHome()">🏠 Home</button><button class="btn yellow" onclick="startQuiz('${category.id}')">Play Quiz</button></div>`;
+}
+function goHome(){ screen="home"; render(); }
+function openCat(id){ category = CATEGORIES.find(c=>c.id===id); selected=""; feedback="Tap a picture!"; screen="learn"; render(); }
+function startQuiz(id){
+  category = CATEGORIES.find(c=>c.id===id) || category;
+  screen="quiz"; makeQuestion();
+}
+function makeQuestion(){
+  const answerArr = category.items[Math.floor(Math.random()*category.items.length)];
+  const answer = itemObj(answerArr, category.title);
+  const distractors = shuffle(allItems().filter(i=>i.word!==answer.word)).slice(0,2);
+  question = {answer, options: shuffle([answer, ...distractors])};
+  feedback = "Find: " + answer.word;
+  render();
+  setTimeout(()=>speak("Can you find " + answer.word + "?"), 100);
+}
+function chooseLearn(word){
+  const arr = category.items.find(i=>i[0]===word);
+  selected = word; stars++; updateStars();
+  feedback = word + " — " + arr[2];
+  speak(word); render();
+}
+function chooseQuiz(word){
+  if(!question) return;
+  if(word === question.answer.word){
+    stars++; updateStars(); feedback = "Yay! " + word + "!";
+    speak("Great job! " + word); confetti();
+    render(); setTimeout(makeQuestion, 900);
+  } else {
+    feedback = "Try again! Find " + question.answer.word;
+    speak("Try again. Find " + question.answer.word);
+    render();
+  }
+}
+function confetti(){
+  const box = document.getElementById("confetti");
+  box.innerHTML = "";
+  for(let i=0;i<28;i++){
+    const s = document.createElement("span");
+    s.textContent = ["⭐","🎉","✨","💛"][Math.floor(Math.random()*4)];
+    s.style.left = Math.random()*100 + "vw";
+    s.style.animationDelay = Math.random()*.25 + "s";
+    box.appendChild(s);
+  }
+  setTimeout(()=>box.innerHTML="", 1500);
+}
+
+function renderHome(){
+  return `<main class="panel center"><h2 style="font-size:32px;margin:0">Choose a picture group</h2><p class="sub">Made for a 3-year-old: big buttons, simple words, happy sounds.</p></main>
+  <section class="grid">
+    ${CATEGORIES.map(c=>`
+      <div class="category ${c.id}">
+        <button class="category" style="background:#ffffffaa" onclick="openCat('${c.id}')">
+          <div class="cat-top"><div class="cat-title">${c.title}</div><div class="cat-icon">${c.icon}</div></div>
+          <div class="mini">${c.items.map(i=>`<span>${i[1]}</span>`).join("")}</div>
+        </button>
+        <button class="btn dark" style="width:100%;margin-top:10px" onclick="startQuiz('${c.id}')">Play ${c.title}</button>
+      </div>`).join("")}
+  </section>`;
+}
+function renderLearn(){
+  return `${nav()}<main class="panel ${category.id}">
+    <div class="learn-head">
+      <div><div class="learn-title">${category.title}</div><div class="feedback">${feedback}</div></div>
+      <button class="btn" onclick="speak('${category.items.map(i=>i[0]).join(", ")}')">🔊 Say all</button>
+    </div>
+    <div class="tiles">
+      ${category.items.map(i=>`
+        <button class="tile ${i[3]} ${selected===i[0]?'selected':''}" onclick="chooseLearn('${i[0]}')">
+          <div class="emoji">${i[1]}</div><div class="word">${i[0]}</div><div class="sound">${i[2]}</div>
+        </button>`).join("")}
+    </div>
+  </main>`;
+}
+function renderQuiz(){
+  return `${nav()}<main class="panel">
+    <div class="learn-head">
+      <div><div class="learn-title">Find the picture</div><div class="feedback">${feedback}</div></div>
+      <button class="btn blue" onclick="speak('Find ${question ? question.answer.word : ""}')">🔊 Listen</button>
+    </div>
+    <div class="target"><small>Touch:</small><strong>${question ? question.answer.word : ""}</strong></div>
+    <div class="quiz-options">
+      ${question ? question.options.map(i=>`
+        <button class="tile ${i.color}" onclick="chooseQuiz('${i.word}')">
+          <div class="emoji">${i.emoji}</div><div class="word">${i.word}</div>
+        </button>`).join("") : ""}
+    </div>
+    <button class="btn dark" style="margin-top:16px" onclick="makeQuestion()">🔁 New question</button>
+  </main>`;
+}
+function render(){
+  updateStars();
+  root.innerHTML = screen === "home" ? renderHome() : screen === "learn" ? renderLearn() : renderQuiz();
+}
+render();
+</script>
+</body>
+</html>
